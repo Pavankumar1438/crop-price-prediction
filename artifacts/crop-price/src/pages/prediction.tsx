@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ComposedChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { BrainCircuit, TrendingUp, AlertCircle, Loader2, Info } from "lucide-react";
+import { BrainCircuit, TrendingUp, TrendingDown, AlertCircle, Loader2, Info, FileDown } from "lucide-react";
+import { exportPredictionPdf } from "@/lib/export-pdf";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -47,6 +48,25 @@ export default function Prediction() {
   };
 
   const formatCurrency = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
+
+  const handleExportPdf = () => {
+    if (!predictMutation.data) return;
+    const result = predictMutation.data;
+    exportPredictionPdf({
+      cropName: result.crop.name,
+      cropUnit: result.crop.unit,
+      state: result.state,
+      currentPrice: result.currentPrice,
+      trend: result.trend,
+      trendPercentage: result.trendPercentage,
+      confidenceScore: result.confidenceScore,
+      algorithm: result.algorithm,
+      accuracy: result.accuracy,
+      forecastMonths: result.predictedPrices.length,
+      predictedPrices: result.predictedPrices,
+      historicalPrices: result.historicalPrices,
+    });
+  };
 
   // Combine historical and predicted data for the chart
   const getChartData = () => {
@@ -233,6 +253,28 @@ export default function Prediction() {
                 transition={{ duration: 0.5 }}
                 className="space-y-6"
               >
+                {/* Export bar */}
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold">
+                      {predictMutation.data.crop.name} — {predictMutation.data.state}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {predictMutation.data.predictedPrices.length}-month forecast · {predictMutation.data.algorithm} model
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleExportPdf}
+                    data-testid="btn-export-pdf"
+                    className="gap-2 border-primary/40 text-primary hover:bg-primary/5"
+                  >
+                    <FileDown className="w-4 h-4" />
+                    Export PDF
+                  </Button>
+                </div>
+
                 {/* Top Metrics */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <Card className="bg-card shadow-sm border-l-4 border-l-primary">
