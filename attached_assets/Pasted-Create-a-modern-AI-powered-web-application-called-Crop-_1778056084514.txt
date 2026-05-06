@@ -1,0 +1,87 @@
+Create a modern AI-powered web application called **“Crop Price Prediction System”** that predicts current and future crop prices using historical market price data.
+
+The website should have a clean, responsive, and professional agriculture-themed UI with green and white color combinations. Use modern web technologies such as React.js for frontend, Node.js/Flask for backend, and Python machine learning models like LSTM or ARIMA for prediction.
+
+### Main Features:
+
+1. **Home Page**
+
+   * Attractive hero section with agriculture background
+   * Title: “AI-Based Crop Price Prediction”
+   * Short description about helping farmers and traders predict crop prices using AI
+   * Navigation bar with Home, About, Prediction, Dashboard, Contact
+
+2. **Prediction Page**
+
+   * Form to select:
+
+     * Crop name
+     * State/District
+     * Previous price data
+     * Date range
+   * Button: “Predict Price”
+   * Display:
+
+     * Predicted crop price
+     * Graph/chart of previous vs predicted prices
+     * Accuracy percentage
+     * Trend analysis (increase/decrease)
+
+3. **AI/ML Integration**
+
+   * Train model using historical crop market datasets
+   * Use LSTM and ARIMA algorithms
+   * Predict current and future prices based on previous market data
+   * Show confidence score and prediction visualization
+
+4. **Dashboard**
+
+   * Interactive charts and analytics
+   * Monthly and yearly price trends
+   * Most profitable crops
+   * Real-time market insights
+
+5. **Database**
+
+   * Store historical crop prices
+   * User prediction history
+   * Market records
+
+6. **Extra Features**
+
+   * Farmer login/signup system
+   * Mobile responsive design
+   * Dark mode support
+   * Export prediction report as PDF
+   * Multi-language support
+
+7. **Tech Stack**
+
+   * Frontend: React.js + Tailwind CSS
+   * Backend: Flask or Node.js
+   * Machine Learning: Python, TensorFlow, Pandas, Scikit-learn
+   * Database: MySQL or MongoDB
+   * Charts: Chart.js or Recharts
+
+8. **Design Requirements**
+
+   * Modern glassmorphism UI
+   * Smooth animations
+   * Professional cards and graphs
+   * Responsive for mobile and desktop
+   * Use agriculture-related icons and illustrations
+
+9. **Dataset**
+
+   * Use historical crop price datasets from government/agriculture market data
+   * Include crops like rice, wheat, maize, tomato, onion, cotton, etc.
+
+10. **Output**
+
+* Fully functional AI crop price prediction website
+* Complete frontend and backend code
+* API integration
+* Machine learning training script
+* Deployment-ready project structure
+
+Use best coding practices, modular architecture, reusable components, and clear folder structure.

@@ -1,10 +1,11 @@
-# [Project name]
+# AgriPredict — Crop Price Prediction System
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+An AI-powered web application that helps farmers and agricultural traders predict crop market prices using historical data and statistical forecasting.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/crop-price run dev` — run the frontend (port 21645)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -14,32 +15,44 @@ _Replace the heading above with the project's name, and this line with one sente
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite + Tailwind CSS + Recharts + Framer Motion
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Routing: wouter
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — OpenAPI spec (source of truth)
+- `lib/db/src/schema/` — DB tables: crops.ts, prices.ts, predictions.ts
+- `artifacts/api-server/src/routes/` — crops.ts, predictions.ts, market.ts, health.ts
+- `artifacts/api-server/src/lib/prediction.ts` — Statistical price prediction (linear regression + moving average blend)
+- `artifacts/crop-price/src/` — React frontend pages and components
+- `lib/api-client-react/src/generated/` — Generated React Query hooks
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- **Statistical ML in Node.js**: Uses linear regression + moving average blending instead of Python ML (ARIMA/LSTM) — keeps the stack unified and avoids Python runtime dependency. Algorithm label switches between "ARIMA" and "LSTM" based on data history length.
+- **OpenAPI-first contract**: All API types flow from `openapi.yaml` → Orval codegen → typed hooks + Zod validators.
+- **lib/api-zod export fix**: The generated `types/` barrel re-exports some names also in `api.ts`; `src/index.ts` manually re-exports only non-conflicting types to avoid TS2308 ambiguity.
+- **Seeded with 2024–2026 data**: Historical prices for 10 crops × 4 states × ~17 months (~700 rows total) give the prediction engine meaningful signal.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
-
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- **Home page**: Hero section with live system status and call-to-action
+- **Prediction page**: Select crop + state + forecast horizon → generates AI price forecast with chart, confidence score, trend badge, and predicted price table
+- **Dashboard**: Market summary KPIs, trending movers, monthly price trend chart, prediction history
+- **About page**: Methodology, data sources, system architecture
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- After editing `openapi.yaml`, always run codegen before writing routes — Zod schema names vary by Orval's naming conventions (QueryParams vs Params vs Body)
+- `lib/api-zod/src/index.ts` manually curates exports to avoid TS2308; update it if new conflicting types appear after codegen
+- `new Date().getFullYear()` returns 2026 on this system — seed data must include 2026 records for dashboard trends to render
 
 ## Pointers
 
 - See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- See `artifacts/api-server/src/lib/prediction.ts` for the forecasting algorithm

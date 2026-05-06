@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Crop Price Prediction System"
+version = "1.0.0"
+id = "artifacts/crop-price"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21645
+
+[services.development]
+run = "pnpm --filter @workspace/crop-price run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/crop-price", "run", "build" ]
+publicDir = "artifacts/crop-price/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21645"
+BASE_PATH = "/"

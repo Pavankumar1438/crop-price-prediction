@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Crop Price Prediction System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: crops
+    description: Crop data operations
+  - name: predictions
+    description: Price prediction operations
+  - name: market
+    description: Market data and analytics
 paths:
   /healthz:
     get:
@@ -24,6 +30,185 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /crops:
+    get:
+      operationId: listCrops
+      tags: [crops]
+      summary: List all crops
+      description: Returns all available crops
+      responses:
+        "200":
+          description: List of crops
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Crop"
+
+  /crops/{id}:
+    get:
+      operationId: getCrop
+      tags: [crops]
+      summary: Get crop by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Crop details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Crop"
+        "404":
+          description: Crop not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /crops/{id}/prices:
+    get:
+      operationId: getCropPrices
+      tags: [crops]
+      summary: Get historical prices for a crop
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: months
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 12
+      responses:
+        "200":
+          description: Historical price data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PriceRecord"
+
+  /predictions:
+    post:
+      operationId: createPrediction
+      tags: [predictions]
+      summary: Create a price prediction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePredictionBody"
+      responses:
+        "200":
+          description: Prediction result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PredictionResult"
+    get:
+      operationId: listPredictions
+      tags: [predictions]
+      summary: List recent predictions
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: List of recent predictions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PredictionRecord"
+
+  /market/summary:
+    get:
+      operationId: getMarketSummary
+      tags: [market]
+      summary: Get overall market summary
+      description: Dashboard summary with top crops, averages, and trends
+      responses:
+        "200":
+          description: Market summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketSummary"
+
+  /market/trending:
+    get:
+      operationId: getTrendingCrops
+      tags: [market]
+      summary: Get trending crops
+      description: Most profitable and price-moving crops
+      responses:
+        "200":
+          description: Trending crops
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendingCrop"
+
+  /market/states:
+    get:
+      operationId: listStates
+      tags: [market]
+      summary: List all states/regions
+      responses:
+        "200":
+          description: List of states
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
+  /market/monthly-trends:
+    get:
+      operationId: getMonthlyTrends
+      tags: [market]
+      summary: Get monthly price trends for all crops
+      parameters:
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Monthly trends
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyTrend"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +219,263 @@ components:
       required:
         - status
 
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    Crop:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        unit:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+        avgPrice:
+          type: number
+          nullable: true
+        priceChange:
+          type: number
+          nullable: true
+      required:
+        - id
+        - name
+        - category
+        - unit
+        - description
+
+    PriceRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        cropId:
+          type: integer
+        state:
+          type: string
+        district:
+          type: string
+          nullable: true
+        month:
+          type: string
+        year:
+          type: integer
+        minPrice:
+          type: number
+        maxPrice:
+          type: number
+        modalPrice:
+          type: number
+        recordedAt:
+          type: string
+      required:
+        - id
+        - cropId
+        - state
+        - month
+        - year
+        - minPrice
+        - maxPrice
+        - modalPrice
+        - recordedAt
+
+    CreatePredictionBody:
+      type: object
+      properties:
+        cropId:
+          type: integer
+        state:
+          type: string
+        district:
+          type: string
+          nullable: true
+        forecastMonths:
+          type: integer
+          default: 3
+      required:
+        - cropId
+        - state
+
+    PredictionResult:
+      type: object
+      properties:
+        crop:
+          $ref: "#/components/schemas/Crop"
+        state:
+          type: string
+        currentPrice:
+          type: number
+        predictedPrices:
+          type: array
+          items:
+            $ref: "#/components/schemas/PredictedPrice"
+        historicalPrices:
+          type: array
+          items:
+            $ref: "#/components/schemas/PriceRecord"
+        trend:
+          type: string
+          enum: [rising, falling, stable]
+        trendPercentage:
+          type: number
+        confidenceScore:
+          type: number
+        algorithm:
+          type: string
+        accuracy:
+          type: number
+        savedPredictionId:
+          type: integer
+          nullable: true
+      required:
+        - crop
+        - state
+        - currentPrice
+        - predictedPrices
+        - historicalPrices
+        - trend
+        - trendPercentage
+        - confidenceScore
+        - algorithm
+        - accuracy
+
+    PredictedPrice:
+      type: object
+      properties:
+        month:
+          type: string
+        year:
+          type: integer
+        predictedPrice:
+          type: number
+        lowerBound:
+          type: number
+        upperBound:
+          type: number
+      required:
+        - month
+        - year
+        - predictedPrice
+        - lowerBound
+        - upperBound
+
+    PredictionRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        cropId:
+          type: integer
+        cropName:
+          type: string
+        state:
+          type: string
+        predictedPrice:
+          type: number
+        trend:
+          type: string
+        confidenceScore:
+          type: number
+        createdAt:
+          type: string
+      required:
+        - id
+        - cropId
+        - cropName
+        - state
+        - predictedPrice
+        - trend
+        - confidenceScore
+        - createdAt
+
+    MarketSummary:
+      type: object
+      properties:
+        totalCrops:
+          type: integer
+        totalRecords:
+          type: integer
+        avgPriceChange:
+          type: number
+        topGainers:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendingCrop"
+        topLosers:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendingCrop"
+        recentPredictions:
+          type: integer
+        mostTrackedCrop:
+          type: string
+          nullable: true
+      required:
+        - totalCrops
+        - totalRecords
+        - avgPriceChange
+        - topGainers
+        - topLosers
+        - recentPredictions
+
+    TrendingCrop:
+      type: object
+      properties:
+        cropId:
+          type: integer
+        cropName:
+          type: string
+        category:
+          type: string
+        currentPrice:
+          type: number
+        previousPrice:
+          type: number
+        changePercent:
+          type: number
+        trend:
+          type: string
+          enum: [rising, falling, stable]
+      required:
+        - cropId
+        - cropName
+        - category
+        - currentPrice
+        - previousPrice
+        - changePercent
+        - trend
+
+    MonthlyTrend:
+      type: object
+      properties:
+        month:
+          type: string
+        year:
+          type: integer
+        cropId:
+          type: integer
+        cropName:
+          type: string
+        avgPrice:
+          type: number
+      required:
+        - month
+        - year
+        - cropId
+        - cropName
+        - avgPrice
